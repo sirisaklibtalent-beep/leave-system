@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ระบบลงทะเบียนลางาน & OT</title>
+  <!-- ดึงฟอนต์ภาษาไทย Mitr และโบราณปานกลางสากลจาก Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --primary-color: #0F2C59;
+      --secondary-color: #E21838;
+      --leave-color: #007BFF;
+      --ot-color: #8A2BE2;
+      --text-main: #2D3748;
+      --bg-gradient: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+      --card-bg: rgba(255, 255, 255, 0.95);
+      --input-border: #E2E8F0;
+      --success-color: #28A745;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Mitr', 'Outfit', sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 450px;
+      background: var(--card-bg);
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+      padding: 28px;
+      transition: all 0.3s ease;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .logo-container {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: var(--primary-color);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 0 auto 12px;
+      color: white;
+      font-size: 24px;
+      font-weight: bold;
+    }
+
+    h2 {
+      font-size: 22px;
+      font-weight: 500;
+      color: var(--primary-color);
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: #718096;
+    }
+
+    /* กล่องโปรไฟล์แสดงข้อมูลที่ดึงจาก LINE */
+    .profile-card {
+      background: #F7FAFC;
+      border: 1px solid #EDF2F7;
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .profile-img {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #CBD5E0;
+      object-fit: cover;
+    }
+
+    .profile-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .profile-name {
+      font-weight: 500;
+      font-size: 14px;
+      color: var(--text-main);
+    }
+
+    .profile-badge {
+      font-size: 10px;
+      background: var(--success-color);
+      color: white;
+      padding: 2px 8px;
+      border-radius: 20px;
+      width: fit-content;
+      margin-top: 2px;
+    }
+
+    /* สไตล์ฟอร์มการกรอก */
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 6px;
+      color: #4A5568;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--input-border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text-main);
+      background-color: white;
+      transition: all 0.2s ease;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px rgba(15, 44, 89, 0.1);
+    }
+
+    textarea {
+      resize: none;
+      height: 80px;
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 500;
+      color: white;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+      margin-top: 10px;
+    }
+
+    .btn-leave {
+      background: var(--leave-color);
+    }
+
+    .btn-leave:hover {
+      background: #0056b3;
+    }
+
+    .btn-ot {
+      background: var(--ot-color);
+    }
+
+    .btn-ot:hover {
+      background: #7B1FA2;
+    }
+
+    /* สถานะกำลังโหลด */
+    .loading-overlay {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px 0;
+    }
+
+    .spinner {
+      width: 45px;
+      height: 45px;
+      border: 4px solid rgba(0, 0, 0, 0.1);
+      border-left-color: var(--primary-color);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-bottom: 16px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* สถานะส่งข้อมูลสำเร็จ */
+    .success-overlay {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 30px 0;
+    }
+
+    .success-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: #E8F5E9;
+      color: var(--success-color);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 30px;
+      margin-bottom: 16px;
+    }
+
+    /* ซ่อนเนื้อหาที่ไม่ต้องการ */
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- หน้าจอโหลดข้อมูลเริ่มต้น -->
+    <div id="initLoader" style="text-align: center; padding: 40px 0;">
+      <div class="spinner" style="margin: 0 auto 16px;"></div>
+      <p style="font-size: 14px; color: #718096;">กำลังตรวจสอบข้อมูลจาก LINE...</p>
+    </div>
+
+    <!-- ส่วนเนื้อหาหลักหลังจากโหลดเสร็จ -->
+    <div id="mainContent" class="hidden">
+      <div class="header">
+        <div class="logo-container" id="headerLogo">📄</div>
+        <h2 id="formTitle">แบบฟอร์มบันทึกข้อมูล</h2>
+        <p class="subtitle" id="formSubtitle">กรุณาระบุข้อมูลให้ครบถ้วนเพื่อผลประโยชน์ในการคิดเงินเดือน</p>
+      </div>
+
+      <!-- ส่วนโปรไฟล์ของพนักงาน -->
+      <div class="profile-card">
+        <img src="" alt="Profile Image" class="profile-img" id="userAvatar">
+        <div class="profile-info">
+          <span class="profile-name" id="userName">กำลังโหลดชื่อ...</span>
+          <span class="profile-badge">พนักงานไลน์ผลิต (LINE Verified)</span>
+        </div>
+      </div>
+
+      <!-- แบบฟอร์มการลากาน (Leave Form) -->
+      <form id="leaveForm" class="hidden">
+        <div class="form-group">
+          <label for="leaveType">ประเภทการลา</label>
+          <select id="leaveType" required>
+            <option value="" disabled selected>-- เลือกประเภทการลา --</option>
+            <option value="ลาป่วย">ลาป่วย (Sick Leave)</option>
+            <option value="ลากิจ">ลากิจ (Personal Leave)</option>
+            <option value="ลาพักร้อน">ลาพักร้อน (Annual Leave)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="startDate">วันที่เริ่มต้นการลา</label>
+          <input type="date" id="startDate" required>
+        </div>
+        <div class="form-group">
+          <label for="endDate">วันที่สิ้นสุดการลา</label>
+          <input type="date" id="endDate" required>
+        </div>
+        <div class="form-group">
+          <label for="leaveReason">เหตุผลการลา</label>
+          <textarea id="leaveReason" placeholder="กรุณาระบุเหตุผล เช่น ปวดศีรษะ, ทำธุระต่างจังหวัด ฯลฯ" required></textarea>
+        </div>
+        <button type="submit" class="btn-submit btn-leave">ส่งใบลาหยุดงาน</button>
+      </form>
+
+      <!-- แบบฟอร์มขอทำ OT (OT Form) -->
+      <form id="otForm" class="hidden">
+        <div class="form-group">
+          <label for="otDate">วันที่ทำงาน OT</label>
+          <input type="date" id="otDate" required>
+        </div>
+        <div class="form-group">
+          <label for="startTime">เวลาเริ่มต้น</label>
+          <input type="time" id="startTime" required>
+        </div>
+        <div class="form-group">
+          <label for="endTime">เวลาสิ้นสุด</label>
+          <input type="time" id="endTime" required>
+        </div>
+        <div class="form-group">
+          <label for="otReason">รายละเอียดหน้าที่ทำ</label>
+          <textarea id="otReason" placeholder="เช่น ทำงานแพ็กสินค้าล่วงเวลา, ตรวจเช็คสต็อกก่อนส่งสินค้า ฯลฯ" required></textarea>
+        </div>
+        <button type="submit" class="btn-submit btn-ot">ส่งคำขอทำ OT</button>
+      </form>
+    </div>
+
+    <!-- หน้าจอส่งข้อมูล (Loading Spinner) -->
+    <div id="submitLoader" class="loading-overlay">
+      <div class="spinner"></div>
+      <p style="font-weight: 500; font-size: 15px;">กำลังส่งข้อมูลเข้าระบบ...</p>
+      <p style="font-size: 12px; color: #a0aec0; margin-top: 4px;">กรุณาอย่าเพิ่งปิดหน้าจอ</p>
+    </div>
+
+    <!-- หน้าจอเสร็จสมบูรณ์ -->
+    <div id="successOverlay" class="success-overlay">
+      <div class="success-icon">✓</div>
+      <h3 style="color: var(--success-color); font-size: 18px; margin-bottom: 8px;">ส่งข้อมูลสำเร็จแล้ว!</h3>
+      <p style="font-size: 13px; color: #718096; margin-bottom: 20px;">ระบบได้รับการบันทึกข้อมูลเรียบร้อยแล้ว</p>
+      <p style="font-size: 11px; color: #a0aec0;">หน้าจอนี้จะปิดตัวลงโดยอัตโนมัติ</p>
+    </div>
+
+  </div>
+
+  <!-- นำเข้า LIFF SDK จาก LINE -->
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <script>
+    // ระบบดักจับ Error เพื่อยิง Alert แสดงข้อความแจ้งเตือนความผิดพลาดบนหน้าจอมือถือ
+    window.onerror = function(message, source, lineno, colno, error) {
+      alert("⚠️ เกิดข้อผิดพลาดฝั่งไคลเอนต์: " + message + "\nบรรทัดที่: " + lineno + "\nไฟล์: " + source);
+      return false;
+    };
+
+    // URL ของ Google Apps Script Web App ที่เรา deploy ไว้ (จะดึงมาโดยอัตโนมัติ)
+    // URL ของ Google Apps Script Web App ที่เรา deploy ไว้
+    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbx53Z4W6ifkbS2s_Fq2djLOZak-5HreLI_sJtbkSBHeKNNGZcEiTJmQlGwLPKGSnbGw9Q/exec';
+    
+    let lineUserId = '';
+    // ดึงค่า requestType จาก URL Query Parameter (เช่น ?type=ot หรือ ?type=leave)
+    const urlParams = new URLSearchParams(window.location.search);
+    let requestType = urlParams.get('type') || 'leave'; 
+
+    // ฟังก์ชันย่อยเมื่อเริ่มโหลดหน้าเว็บ
+    window.onload = function() {
+      // ตั้งค่าสีปุ่ม ดีไซน์หัวข้อ ตามพารามิเตอร์ที่ได้
+      setupFormUI();
+
+      // เปิดการทำงานของ LIFF SDK
+      initializeLiff('2010387687-bfjEnO9A'); // ใส่ LIFF ID ที่ได้มาจาก LINE Developers
+    };
+
+    function setupFormUI() {
+      const title = document.getElementById('formTitle');
+      const logo = document.getElementById('headerLogo');
+      
+      if (requestType === 'ot') {
+        title.innerText = 'แจ้งบันทึกชั่วโมง OT';
+        logo.innerText = '⚡';
+        logo.style.backgroundColor = 'var(--ot-color)';
+        document.getElementById('otForm').classList.remove('hidden');
+      } else {
+        title.innerText = 'ยื่นใบลาหยุดงาน';
+        logo.innerText = '📄';
+        logo.style.backgroundColor = 'var(--leave-color)';
+        document.getElementById('leaveForm').classList.remove('hidden');
+      }
+    }
+
+    // ฟังก์ชันคุยกับ LINE SDK เพื่อดึง Profile พนักงาน
+    function initializeLiff(liffId) {
+      const loaderText = document.querySelector('#initLoader p');
+      
+      try {
+        if (typeof liff === 'undefined') {
+          loaderText.innerHTML = "❌ ไม่พบ LINE LIFF SDK ในหน้านี้ (อาจถูกบล็อกโดยเครือข่ายหรือเบราว์เซอร์)";
+          alert("ไม่พบ LINE LIFF SDK กรุณาตรวจสอบอินเทอร์เน็ต");
+          return;
+        }
+
+        loaderText.innerText = "กำลังเชื่อมต่อกับระบบ LINE (liff.init)...";
+        
+        liff.init({ liffId: liffId })
+          .then(() => {
+            loaderText.innerText = "เชื่อมต่อระบบ LINE สำเร็จ! กำลังเช็คสถานะการเข้าสู่ระบบ...";
+            
+            if (!liff.isLoggedIn()) {
+              loaderText.innerText = "ยังไม่ได้เข้าสู่ระบบ กำลังนำคุณไปยังหน้าลงชื่อเข้าใช้ LINE...";
+              liff.login(); // หากพนักงานยังไม่ล็อกอิน ให้แสดงหน้าจอเข้าสู่ระบบ
+            } else {
+              loaderText.innerText = "เข้าสู่ระบบแล้ว กำลังดึงข้อมูลโปรไฟล์พนักงาน...";
+              
+              liff.getProfile()
+                .then(profile => {
+                  loaderText.innerText = "ดึงข้อมูลโปรไฟล์สำเร็จ! กำลังแสดงฟอร์ม...";
+                  lineUserId = profile.userId;
+                  document.getElementById('userName').innerText = profile.displayName;
+                  if (profile.pictureUrl) {
+                    document.getElementById('userAvatar').src = profile.pictureUrl;
+                  } else {
+                    document.getElementById('userAvatar').src = 'https://cdn-icons-png.flaticon.com/512/149/149071.png'; // default avatar
+                  }
+                  
+                  // ซ่อนตัวโหลด เริ่มต้นแสดงผลแบบฟอร์ม
+                  document.getElementById('initLoader').classList.add('hidden');
+                  document.getElementById('mainContent').classList.remove('hidden');
+                })
+                .catch(err => {
+                  loaderText.innerHTML = "❌ ไม่สามารถดึงโปรไฟล์ได้: " + err.message;
+                  console.error('getProfile error', err);
+                  alert('ไม่สามารถดึงข้อมูลโปรไฟล์ LINE ได้ กรุณาลองอีกครั้ง: ' + err.message);
+                });
+            }
+          })
+          .catch(err => {
+            loaderText.innerHTML = "❌ LINE LIFF เริ่มต้นล้มเหลว: " + err.message;
+            console.error('LIFF initialization failed', err);
+            alert('LIFF ขัดข้อง: ' + err.message);
+          });
+      } catch (e) {
+        loaderText.innerHTML = "❌ เกิดข้อผิดพลาดรันไทม์: " + e.message;
+        alert("Exception: " + e.message);
+      }
+    }
+
+    // ==========================================
+    // ตรวจสอบและส่งฟอร์มข้อมูลใบลา (Leave Form)
+    // ==========================================
+    document.getElementById('leaveForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const leaveType = document.getElementById('leaveType').value;
+      const startDate = document.getElementById('startDate').value;
+      const endDate = document.getElementById('endDate').value;
+      const reason = document.getElementById('leaveReason').value;
+
+      // ตรวจเช็คความถูกต้องของวันลา
+      if (new Date(endDate) < new Date(startDate)) {
+        alert('❌ วันสิ้นสุดการลา ต้องไม่เป็นวันที่ก่อนวันเริ่มต้นการลาครับ');
+        return;
+      }
+
+      const payload = {
+        action: 'submitLeave',
+        lineUserId: lineUserId,
+        leaveType: leaveType,
+        startDate: startDate,
+        endDate: endDate,
+        reason: reason
+      };
+
+      submitFormToGas(payload);
+    });
+
+    // ==========================================
+    // ตรวจสอบและส่งฟอร์มขอทำ OT (OT Form)
+    // ==========================================
+    document.getElementById('otForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const otDate = document.getElementById('otDate').value;
+      const startTime = document.getElementById('startTime').value;
+      const endTime = document.getElementById('endTime').value;
+      const taskDescription = document.getElementById('otReason').value;
+
+      const payload = {
+        action: 'submitOT',
+        lineUserId: lineUserId,
+        otDate: otDate,
+        startTime: startTime,
+        endTime: endTime,
+        taskDescription: taskDescription
+      };
+
+      submitFormToGas(payload);
+    });
+
+    // ==========================================
+    // การส่งข้อมูล AJAX ไปยัง Google Apps Script Web App
+    // ==========================================
+    function submitFormToGas(payload) {
+      // ซ่อนหน้าฟอร์ม เปิดหน้าโหลดข้อมูล
+      document.getElementById('mainContent').classList.add('hidden');
+      document.getElementById('submitLoader').style.display = 'flex';
+
+      fetch(GAS_WEB_APP_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'text/plain;charset=utf-8' // GAS doPost ทำงานได้เสถียรที่สุดเมื่อระบุแบบนี้
+        },
+        body: JSON.stringify(payload)
+      })
+      .then(response => response.json())
+      .then(data => {
+        // ปิดหน้าโหลดข้อมูล
+        document.getElementById('submitLoader').style.display = 'none';
+
+        if (data.status === 'success') {
+          // แสดงหน้าจอสำเร็จ
+          document.getElementById('successOverlay').style.display = 'flex';
+          
+          // ปิดหน้าต่าง LIFF หลังจากบันทึก 3 วินาที
+          setTimeout(() => {
+            liff.closeWindow();
+          }, 3000);
+        } else {
+          // หากมีข้อผิดพลาด (เช่น ไม่พบ LINE ID ในตารางพนักงาน)
+          alert('❌ เกิดข้อผิดพลาด: ' + data.message);
+          document.getElementById('mainContent').classList.remove('hidden');
+        }
+      })
+      .catch(error => {
+        console.error('Fetch Error:', error);
+        document.getElementById('submitLoader').style.display = 'none';
+        alert('❌ ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ได้ กรุณาลองใหม่อีกครั้ง');
+        document.getElementById('mainContent').classList.remove('hidden');
+      });
+    }
+  </script>
+</body>
+</html>
